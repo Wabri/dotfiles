@@ -94,3 +94,16 @@ window-rule {
     open-floating true
     open-focused true
 }
+
+// Slack
+window-rule {
+    match app-id="^com.slack.Slack$"
+    open-maximized true
+}
+
+// Slack Huddle
+window-rule {
+    match app-id="^com.slack.Slack$" title="Huddle"
+    open-on-workspace "Browsers"
+    default-column-width { proportion 0.33; }
+}

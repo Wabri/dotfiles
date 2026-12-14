@@ -25,9 +25,6 @@ wait_a_bit
 ghostty --title=tmux-ide -e zsh -c 'tmux new -As local' &
 wait_a_bit
 
-bitwarden-desktop &
-wait_a_bit
-
 flatpak run com.slack.Slack &
 wait_a_bit
 
