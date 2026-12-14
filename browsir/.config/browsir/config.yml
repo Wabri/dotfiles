@@ -84,7 +84,8 @@ shortcuts:
   suse-tools-backlog-dev: https://progress.opensuse.org/issues?per_page=50&query_id=754
   suse-tools-fortnightly-coordination: https://progress.opensuse.org/issues?query_id=572
   suse-tools-infra-est: https://progress.opensuse.org/issues?query_id=1025
-  suse-tools-dev-estimations: https://progress.opensuse.org/issues?query_id=717
+  suse-tools-dev-refinement: https://progress.opensuse.org/issues?query_id=717
+  suse-tools-infra-refinement: https://progress.opensuse.org/issues?query_id=1025
   suse-tools-zabbix: https://zabbix.suse.de/
   suse-tools-ticket-duedate: https://progress.opensuse.org/issues?query_id=651
   suse-tools-password: https://gitlab.suse.de/openqa/password
