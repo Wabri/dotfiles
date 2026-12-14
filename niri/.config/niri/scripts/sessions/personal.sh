@@ -16,7 +16,7 @@ wait_a_bit() {
 
 browsir personal pmail &
 browsir personal pcal &
-browsir personal personal-rmk2 &
+browsir personal personal-qobuz &
 wait_a_bit
 
 ghostty --title="distrobox-chachyos-steam" -e zsh -c "distrobox enter cachyos-steam -- steam" &
