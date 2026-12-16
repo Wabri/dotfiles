@@ -10,3 +10,10 @@ Session.vim
 
 # === Direnv ===
 .envrc
+
+# === Claude Code ===
+# Only track the config files; never runtime state from ~/.claude
+claude/.claude/*
+!claude/.claude/CLAUDE.md
+!claude/.claude/agents/
+!claude/.claude/skills/

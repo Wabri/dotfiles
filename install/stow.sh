@@ -39,6 +39,21 @@ check_stow() {
     fi
 }
 
+# Packages whose target dir also holds runtime state (e.g. ~/.claude) must
+# never be folded into a single dir symlink, or that state lands in the repo.
+NO_FOLDING_PACKAGES=(claude)
+
+stow_flags() {
+    local package="$1" p
+    for p in "${NO_FOLDING_PACKAGES[@]}"; do
+        if [[ "$p" == "$package" ]]; then
+            echo "--no-folding"
+            return
+        fi
+    done
+    return 0
+}
+
 get_stow_packages() {
     local packages=()
 
@@ -58,7 +73,16 @@ stow_package() {
 
     log_info "Stowing: $package"
 
-    if stow -d "$DOTFILES_DIR" -t "$TARGET_DIR" -v "$package" 2>&1 | grep -q "LINK"; then
+    # Capture first: piping into `grep -q` kills stow with SIGPIPE before it
+    # creates the links, while still reporting success.
+    local stow_output
+    if ! stow_output=$(stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -v "$package" 2>&1); then
+        log_error "Failed to stow: $package"
+        echo "$stow_output"
+        return 1
+    fi
+
+    if grep -q "LINK" <<< "$stow_output"; then
         log_success "Stowed: $package"
 
         # Check if package has dependencies
@@ -81,7 +105,7 @@ unstow_package() {
 
     log_info "Unstowing: $package"
 
-    if stow -d "$DOTFILES_DIR" -t "$TARGET_DIR" -D -v "$package" 2>&1; then
+    if stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -D -v "$package" 2>&1; then
         log_success "Unstowed: $package"
         return 0
     else
@@ -97,7 +121,7 @@ preview_package() {
     echo ""
 
     # First show what stow would do (capture both stdout and stderr, allow errors)
-    local stow_output=$(stow -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1) || true
+    local stow_output=$(stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1) || true
 
     if [[ -z "$stow_output" ]]; then
         log_info "  No changes (already stowed)"
@@ -209,7 +233,7 @@ is_package_stowed() {
 
     # Use stow's dry-run to check if package is already stowed
     # If stow output is empty or says no changes, it's already stowed
-    local stow_output=$(stow -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1)
+    local stow_output=$(stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1)
 
     # If output contains "LINK:" it means stow wants to create links (not stowed)
     # If output is empty or only warnings, it's already stowed
@@ -280,16 +304,16 @@ main() {
     for package in "${selected_packages[@]}"; do
         if [[ ! -d "$DOTFILES_DIR/$package" ]]; then
             log_error "Package not found: $package"
-            ((failed++))
+            failed=$((failed + 1))
             continue
         fi
 
         case "$action" in
             stow)
-                stow_package "$package" || ((failed++))
+                stow_package "$package" || failed=$((failed + 1))
                 ;;
             unstow)
-                unstow_package "$package" || ((failed++))
+                unstow_package "$package" || failed=$((failed + 1))
                 ;;
             preview)
                 preview_package "$package"

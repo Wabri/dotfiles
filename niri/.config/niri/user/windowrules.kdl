@@ -12,20 +12,9 @@ window-rule {
 window-rule {
     match app-id="^org.gnome.Calculator$"
     match app-id="org.pulseaudio.pavucontrol$"
-    match app-id="io.github.focustimerhq.FocusTimer"
-    open-on-workspace "Notes"
     open-floating true
     open-focused true
     default-floating-position x=0 y=0 relative-to="bottom"
-    default-column-width { proportion 0.33; }
-    default-window-height { fixed 500; }
-}
-
-window-rule {
-    match app-id="io.github.focustimerhq.FocusTimer"
-    open-floating true
-    open-focused true
-    default-floating-position x=0 y=0 relative-to="bottom-right"
     default-column-width { proportion 0.33; }
     default-window-height { fixed 500; }
 }
@@ -87,18 +76,20 @@ window-rule {
     block-out-from "screencast"
 }
 
+// Steam
+window-rule {
+    match app-id="^steam$"
+    match app-id="^com.mitchellh.ghostty$" title="distrobox-chachyos-steam"
+    open-on-workspace "Security"
+    default-column-width { proportion 0.33; }
+}
+
 // bitwarden extension for brave
 window-rule {
     match title="nngceckbapebfimnlniiiahkandclblb$"
     block-out-from "screencast"
     open-floating true
     open-focused true
-}
-
-// Slack
-window-rule {
-    match app-id="^com.slack.Slack$"
-    open-maximized true
 }
 
 // Slack Huddle
