@@ -18,8 +18,8 @@ SCRIPT_DIR="$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)"
 
 for arg in "$@"; do
     if [[ "$arg" == "-a" || "$arg" == "--all" ]]; then
-        echo "install.sh --all was removed. To stow every package: ./dotfiles stow" >&2
-        echo "For a machine setup use a profile: ./install.sh [profile]" >&2
+        echo "install.sh --all was removed. Set up from a profile: ./install.sh [profile]" >&2
+        echo "or stow single packages: ./dotfiles stow <package...>" >&2
         exit 1
     fi
 done

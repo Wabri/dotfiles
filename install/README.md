@@ -46,8 +46,7 @@ target directory isn't in `PATH`.
 ```
 
 A wrapper kept for the familiar name: every argument goes to
-`install/bootstrap.sh`. The old `--all` mode is gone; to stow every package
-use `./dotfiles stow` with no names.
+`install/bootstrap.sh`. The old `--all` mode (stow every package) is gone.
 
 ## `install/bootstrap.sh`
 
@@ -90,7 +89,8 @@ not stowed (`dotfiles profiles` shows the saved one).
 ## `install/stow.sh`
 
 ```bash
-install/stow.sh [OPTIONS] [PACKAGES...]
+install/stow.sh [-u | -n] PACKAGES...
+install/stow.sh -l | --stowed
 ```
 
 | Option | Description |
@@ -101,8 +101,10 @@ install/stow.sh [OPTIONS] [PACKAGES...]
 | `--stowed` | Print packages that have any link in `$HOME`, skipping (with a warning) those that conflict; used by `dotfiles update` |
 | `-l, --list` | List packages: `✓` stowed, `◐` partially stowed (e.g. new files after a `git pull`), `○` not stowed, `✗` conflicts with existing files or stow error |
 
-With no package names it acts on **all** packages: every top-level directory
-except hidden ones, `install/`, `scripts/` and `profiles/`.
+Package names are required: without them `stow.sh` exits with an error
+instead of acting on every package. `--list` and `--stowed` consider every
+top-level directory except hidden ones, `install/`, `scripts/` and
+`profiles/`.
 
 Details:
 

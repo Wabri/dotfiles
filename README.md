@@ -45,14 +45,15 @@ dotfiles packages nvim zsh         # core packages.txt is always included
 dotfiles setup                     # zsh, nvim, tmux, systemd user services, fonts, asdf
 ```
 
-`./dotfiles stow` with no package names stows **every** package.
+`stow`, `unstow` and `preview` always need package names; there is no
+"all packages" default.
 
 **Using the CLI:**
 ```bash
 dotfiles help                    # Show all commands
 dotfiles list                    # List packages (✓ stowed, ◐ partial, ○ available, ✗ conflict); alias: ls
-dotfiles stow nvim zsh           # Stow specific configs (no args = all packages)
-dotfiles unstow sway             # Remove symlinks for a package (no args = ALL packages)
+dotfiles stow nvim zsh           # Stow specific configs (names required)
+dotfiles unstow sway             # Remove symlinks for a package (names required)
 dotfiles preview sway            # Dry run: show what would be linked, with file diffs
 dotfiles packages nvim zsh       # Install packages for specific tools; alias: pkg
 dotfiles packages --all          # Install packages for every tool
@@ -83,7 +84,7 @@ Full script reference and troubleshooting: [install/README.md](install/README.md
 - 📦 Apps: logseq, spicetify, browsir
 - ⚙️ `systemd-user`: user units (git-auto-sync timer, konveyor widgets), the `git-auto-sync` script, and a link that enables DankMaterialShell under niri
 - 📁 `templates`: `~/Templates` project templates (Tmux-Tsaheylu)
-- 🔧 `scripts`: helpers for `~/.local/bin`. Skipped when stowing all packages; stow it explicitly with `dotfiles stow scripts`
+- 🔧 `scripts`: helpers for `~/.local/bin` (`dotfiles stow scripts`); not listed by `dotfiles list`
 - 🤖 `claude`: Claude Code config. Stowed with `--no-folding` automatically; see [claude/README.md](claude/README.md) for the parts that need manual linking
 
 ## Contributing
