@@ -108,10 +108,10 @@ install/packages.sh --all           # core + every <dir>/packages.txt
 
 ## `install/setup.sh`
 
-Runs these tasks in order. The script uses `set -e`, so **any failing step
-stops it** and the remaining tasks don't run. That includes zsh, nvim or tmux
-not being installed, as well as a failing `chsh`, `git clone` or
-`systemctl --user enable`. Install the core and tool packages first.
+Runs these tasks in order. A task whose tool is not installed is skipped with
+a warning. If a task fails (e.g. `chsh`, `git clone`, `systemctl --user
+enable`), the remaining tasks still run; the failed ones are listed at the end
+and the script exits non-zero.
 
 1. **zsh**: if not already the login shell, adds it to `/etc/shells` (with
    `sudo`) if missing, then runs `chsh -s`.
