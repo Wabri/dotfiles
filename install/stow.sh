@@ -378,6 +378,7 @@ main() {
     local failed=0
 
     for package in "${selected_packages[@]}"; do
+        package="${package%/}"   # allow tab-completed "nvim/"
         # "" or "." would make stow link the whole repo root into $HOME
         case "$package" in
             ""|.|..|*/*|.*|install|profiles)
