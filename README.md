@@ -16,28 +16,34 @@ This repository contains my personal dotfiles and configuration files for variou
 Each top-level directory is a GNU Stow package: its contents mirror `$HOME`
 and get symlinked there.
 
-**Quick start:**
+**New machine:**
 ```bash
-# Clone the repository
-git clone https://github.com/Wabri/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-
-# Install the CLI (links 'dotfiles' into ~/.local/bin)
-./install-cli.sh
-
-# Stow specific configs
-dotfiles stow nvim zsh
-
-# Install packages for the configs you stowed (core packages.txt is always included)
-dotfiles packages nvim zsh
-
-# Run setup tasks (zsh, nvim, tmux, systemd user services, fonts, asdf)
-dotfiles setup
+sudo zypper install git            # or apt/dnf/pacman; stow is installed for you
+git clone https://github.com/Wabri/dotfiles.git ~/Workspaces/Github-Wabri/Personal/dotfiles/wt1
+cd ~/Workspaces/Github-Wabri/Personal/dotfiles/wt1
+./install.sh daedalus              # or just ./install.sh on a host with profiles/<hostname>.txt
 ```
 
-To stow **everything** in one go, run `./install.sh` instead of
-`dotfiles stow`. It checks dependencies and stows all packages, but does not
-install packages or run setup.
+This runs `dotfiles bootstrap`: installs `stow` if missing, the `dotfiles` CLI
+(into `~/.local/bin`), stows the packages listed in `profiles/<profile>.txt`,
+installs their system packages, runs setup, and prints the remaining manual
+steps. It is safe to run again. The clone path matters: `claude/README.md`
+and `systemd-user` (git-auto-sync, units using `/home/wabri`) assume it.
+
+**Profiles:** `profiles/<name>.txt` lists the stow packages of one machine,
+one per line (lines starting with `#` are comments). Bootstrap remembers the profile;
+`dotfiles status` and `dotfiles update` then warn about profile packages that
+are not stowed. For a new machine, copy a profile, adjust it, commit it.
+
+**By hand** (single configs):
+```bash
+./install-cli.sh                   # links 'dotfiles' into ~/.local/bin
+dotfiles stow nvim zsh
+dotfiles packages nvim zsh         # core packages.txt is always included
+dotfiles setup                     # zsh, nvim, tmux, systemd user services, fonts, asdf
+```
+
+`./install.sh --all` only stows **every** package (no packages, no setup).
 
 **Using the CLI:**
 ```bash
@@ -49,7 +55,9 @@ dotfiles preview sway            # Dry run: show what would be linked, with file
 dotfiles packages nvim zsh       # Install packages for specific tools; alias: pkg
 dotfiles packages --all          # Install packages for every tool
 dotfiles setup                   # Run setup tasks
-dotfiles status                  # Branch, uncommitted changes, ahead/behind; alias: st
+dotfiles bootstrap [profile]     # Set up this machine from a profile (-y: fewer prompts)
+dotfiles profiles                # List profiles (* = this machine's)
+dotfiles status                  # Branch, changes, ahead/behind, profile check; alias: st
 dotfiles diff                    # Show differences between local and remote
 dotfiles commit "message"        # Stage ALL changes (git add -A) and commit
 dotfiles push                    # Push local commits to remote
@@ -107,7 +115,7 @@ dotfiles stow mytool
 **Architecture:**
 - **Why Bash?** Universal on Linux, no runtime dependencies, easy to read/modify
 - **Why GNU Stow?** Simple symlink management, handles directories automatically, battle-tested
-- **Module structure:** `dotfiles` CLI → `install/stow.sh`, `install/packages.sh`, `install/setup.sh`; `install.sh` is a one-shot wrapper around `install/stow.sh`
+- **Module structure:** `dotfiles` CLI → `install/stow.sh`, `install/packages.sh`, `install/setup.sh`, `install/bootstrap.sh` (which chains them per profile); `install.sh` runs bootstrap, or stows everything with `--all`
 
 **Code style:**
 - Use `set -e` for fail-fast behavior. Scripts that run independent tasks

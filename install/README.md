@@ -8,8 +8,10 @@ the [main README](../README.md).
 ```
 dotfiles              # CLI entry point; dispatches to the scripts below
 install-cli.sh        # Links `dotfiles` into ~/.local/bin (or ~/bin)
-install.sh            # One-shot installer: checks deps, stows all packages
+install.sh            # Runs install/bootstrap.sh; --all: stow every package
+profiles/             # <machine>.txt: stow packages per machine (not a package)
 install/
+├── bootstrap.sh      # Set up a machine from a profile (chains the scripts below)
 ├── stow.sh           # Stow / unstow / preview / list packages
 ├── packages.sh       # Install system packages from packages.txt files
 └── setup.sh          # Post-stow setup tasks (zsh, nvim, tmux, systemd, fonts, asdf)
@@ -23,9 +25,10 @@ install/
 | `dotfiles list` | `install/stow.sh --list` |
 | `dotfiles packages …` | `install/packages.sh …` |
 | `dotfiles setup` | `install/setup.sh` |
+| `dotfiles bootstrap …` | `install/bootstrap.sh …` |
 
-`status`, `diff`, `commit`, `push` and `update` are implemented in the
-`dotfiles` script itself.
+`profiles`, `status`, `diff`, `commit`, `push` and `update` are implemented in
+the `dotfiles` script itself.
 
 ## `install-cli.sh`
 
@@ -37,18 +40,50 @@ target directory isn't in `PATH`.
 ## `install.sh`
 
 ```bash
-./install.sh            # asks for confirmation, then stows everything
-./install.sh -y         # same, without the prompt
-./install.sh --help
+./install.sh daedalus       # same as install/bootstrap.sh daedalus
+./install.sh                # bootstrap with the saved or hostname profile
+./install.sh --all [-y]     # only stow every package (asks unless -y)
 ```
 
-1. Asks `Proceed with installation? [Y/n]` (skipped with `-y/--yes`).
-2. Checks that `git` and `stow` are installed.
-3. Runs `install/stow.sh` with no arguments, i.e. stows **every** package.
+Without `--all` all arguments go to `install/bootstrap.sh`.
 
-It does not install packages or run setup; it prints those as next steps.
+## `install/bootstrap.sh`
 
-If you only want some configs, skip `install.sh` and use `dotfiles stow <pkg…>`.
+```bash
+install/bootstrap.sh [OPTIONS] [PROFILE]
+```
+
+| Option | Description |
+|---|---|
+| `-h, --help` | Show help |
+| `-l, --list` | List profiles and their packages |
+| `-y, --yes` | No confirmation prompts (setup's per-service/asdf prompts still ask) |
+
+Profile resolution: the argument, else the profile saved by the last
+bootstrap (`${XDG_STATE_HOME:-~/.local/state}/dotfiles/profile`), else
+`profiles/<hostname>.txt` (lowercase, domain stripped). Unknown profiles or
+packages that don't exist (or `install`, `profiles`, hidden dirs) abort
+before anything changes. Profile lines are trimmed (CRLF is fine). A saved
+profile that no longer exists falls back to the hostname.
+
+Steps:
+
+1. Install `git`/`stow` if missing (asks; uses zypper, apt, dnf or pacman).
+2. `install-cli.sh`.
+3. `install/stow.sh <profile packages>`. On a conflict it stops: check with
+   `dotfiles preview <pkg>`, move the files aside, run bootstrap again.
+4. Saves the profile, then `install/packages.sh <profile packages>`
+   (`--yes` with `-y`). If you decline that prompt, bootstrap continues but
+   ends as "incomplete" with a non-zero exit.
+5. `install/setup.sh`; failures are reported, exit non-zero.
+
+Then it prints the remaining manual steps for the profile (login shell,
+`:Lazy sync`, `prefix + I`, SUSE `CLAUDE.md` links, `settings.json`,
+flatpaks, `PATH`). Every step is idempotent, so rerunning is safe; that is
+also how you apply packages added to the profile later.
+
+`dotfiles status` and `dotfiles update` warn about profile packages that are
+not stowed (`dotfiles profiles` shows the saved one).
 
 ## `install/stow.sh`
 
@@ -65,7 +100,7 @@ install/stow.sh [OPTIONS] [PACKAGES...]
 | `-l, --list` | List packages: `✓` stowed, `◐` partially stowed (e.g. new files after a `git pull`), `○` not stowed, `✗` conflicts with existing files or stow error |
 
 With no package names it acts on **all** packages: every top-level directory
-except hidden ones, `install/` and `scripts/`.
+except hidden ones, `install/`, `scripts/` and `profiles/`.
 
 Details:
 
@@ -97,6 +132,7 @@ install/packages.sh --all           # core + every <dir>/packages.txt
 |---|---|
 | `-h, --help` | Show help |
 | `-a, --all` | Core + all per-directory package lists; directory names given with it are ignored |
+| `-y, --yes` | Install without asking for confirmation (declining the prompt exits 3) |
 | `-c, --core-only` | Core only (same as no arguments); error if combined with `--all` or directory names |
 
 - **Core** packages (`packages.txt` at repo root) are always included.

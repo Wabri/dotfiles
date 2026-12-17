@@ -65,6 +65,10 @@ COMMANDS:
     packages <packages...>      Install system packages for specific tools
     setup                       Run setup tasks (zsh, nvim, tmux, asdf)
 
+    bootstrap [profile] [-y]    Set up this machine from profiles/<profile>.txt
+                                (deps, CLI, stow, packages, setup)
+    profiles                    List profiles (* = this machine's)
+
     status                      Show dotfiles repository status
     diff                        Show differences between local and remote
     commit [message]            Stage all changes and commit (prompts if no message)
@@ -80,6 +84,7 @@ EXAMPLES:
     dotfiles preview sway               # Preview sway changes
     dotfiles packages nvim zsh          # Install packages for nvim and zsh
     dotfiles setup                      # Run setup tasks (zsh, asdf, etc)
+    dotfiles bootstrap daedalus         # Set up a new machine from a profile
     dotfiles commit "Add new feature"   # Stage all changes and commit
     dotfiles push                       # Push local commits to remote
     dotfiles update                     # Update dotfiles
@@ -121,6 +126,64 @@ cmd_packages() {
 
 cmd_setup() {
     exec "$DOTFILES_DIR/install/setup.sh" "$@"
+}
+
+cmd_bootstrap() {
+    exec "$DOTFILES_DIR/install/bootstrap.sh" "$@"
+}
+
+PROFILE_STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/profile"
+
+# Prints the profile saved by bootstrap, if any
+current_profile() {
+    [[ -f "$PROFILE_STATE_FILE" ]] && cat "$PROFILE_STATE_FILE"
+    return 0
+}
+
+cmd_profiles() {
+    local current file name
+    current="$(current_profile)"
+    for file in "$DOTFILES_DIR"/profiles/*.txt; do
+        [[ -f "$file" ]] || continue
+        name="$(basename "$file" .txt)"
+        if [[ "$name" == "$current" ]]; then
+            echo -e "  ${GREEN}*${NC} $name"
+        else
+            echo "    $name"
+        fi
+    done
+    [[ -n "$current" ]] || echo "  (no profile set; run: dotfiles bootstrap <profile>)"
+}
+
+# Warns about packages of this machine's profile that are not stowed
+check_profile() {
+    local profile file pkg stowed missing=()
+    profile="$(current_profile)"
+    [[ -n "$profile" ]] || return 0
+
+    file="$DOTFILES_DIR/profiles/$profile.txt"
+    if [[ ! -f "$file" ]]; then
+        log_warning "Profile '$profile' no longer exists in profiles/"
+        return 0
+    fi
+
+    # stderr kept: --stowed explains packages it skips because of conflicts
+    stowed=" $("$DOTFILES_DIR/install/stow.sh" --stowed | tr '\n' ' ') "
+    while IFS= read -r pkg || [[ -n "$pkg" ]]; do
+        pkg="${pkg%$'\r'}"
+        pkg="${pkg#"${pkg%%[![:space:]]*}"}"
+        pkg="${pkg%"${pkg##*[![:space:]]}"}"
+        [[ "$pkg" =~ ^# ]] && continue
+        [[ -z "$pkg" ]] && continue
+        [[ "$stowed" == *" $pkg "* ]] || missing+=("$pkg")
+    done < "$file"
+
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        log_warning "Profile '$profile': not stowed: ${missing[*]}"
+        echo "  Run: dotfiles bootstrap   (or: dotfiles stow ${missing[*]})"
+    else
+        log_success "Profile '$profile': all packages stowed"
+    fi
 }
 
 cmd_diff() {
@@ -204,6 +267,9 @@ cmd_status() {
     else
         log_success "Up to date with remote"
     fi
+    echo ""
+
+    check_profile
 }
 
 cmd_commit() {
@@ -415,6 +481,7 @@ cmd_update() {
 
     echo ""
     log_success "Update complete!"
+    check_profile
     echo ""
     log_info "Remember to:"
     echo "  • Restart your shell if configs changed"
@@ -451,6 +518,12 @@ main() {
             ;;
         setup)
             cmd_setup "$@"
+            ;;
+        bootstrap)
+            cmd_bootstrap "$@"
+            ;;
+        profiles)
+            cmd_profiles
             ;;
         status|st)
             cmd_status

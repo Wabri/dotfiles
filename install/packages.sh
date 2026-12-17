@@ -111,6 +111,7 @@ OPTIONS:
     -h, --help      Show this help message
     -a, --all       Install core packages + all directory-specific packages
                     (directory names given with it are ignored)
+    -y, --yes       Install without asking for confirmation
     -c, --core-only Install only core packages (same as no arguments);
                     cannot be combined with --all or directory names
 
@@ -133,6 +134,7 @@ main() {
 
     local install_all=false
     local core_only=false
+    local auto_yes=false
     local selected_dirs=()
     local all_packages=()
 
@@ -145,6 +147,10 @@ main() {
                 ;;
             -a|--all)
                 install_all=true
+                shift
+                ;;
+            -y|--yes)
+                auto_yes=true
                 shift
                 ;;
             -c|--core-only)
@@ -261,12 +267,16 @@ main() {
     fi
     echo ""
 
-    read -p "Do you want to continue? [y/N] " -n 1 -r
-    echo ""
+    if [[ "$auto_yes" == true ]]; then
+        REPLY=y
+    else
+        read -p "Do you want to continue? [y/N] " -n 1 -r || REPLY=""
+        echo ""
+    fi
 
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         log_info "Installation cancelled"
-        exit 0
+        exit 3   # distinct from success, so callers (bootstrap) can tell
     fi
 
     # Install packages
