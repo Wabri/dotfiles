@@ -89,7 +89,7 @@ stow_package() {
         if [[ -f "$DOTFILES_DIR/$package/packages.txt" ]]; then
             echo ""
             log_info "Package '$package' has dependencies"
-            echo "  Install them with: ${BLUE}dotfiles packages $package${NC}"
+            echo -e "  Install them with: ${BLUE}dotfiles packages $package${NC}"
             echo ""
         fi
 
