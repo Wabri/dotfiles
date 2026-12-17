@@ -90,8 +90,8 @@ install/packages.sh --all           # core + every <dir>/packages.txt
 | Option | Description |
 |---|---|
 | `-h, --help` | Show help |
-| `-a, --all` | Core + all per-directory package lists |
-| `-c, --core-only` | No-op, kept for compatibility; directory names and `--all` still apply |
+| `-a, --all` | Core + all per-directory package lists; directory names given with it are ignored |
+| `-c, --core-only` | Core only (same as no arguments); error if combined with `--all` or directory names |
 
 - **Core** packages (`packages.txt` at repo root) are always included.
 - Per-tool lists live in `<dir>/packages.txt`, one package per line. Only lines

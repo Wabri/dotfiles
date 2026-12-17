@@ -101,22 +101,6 @@ read_packages_from_file() {
     echo "${packages[@]}"
 }
 
-get_all_config_dirs() {
-    local dirs=()
-
-    for dir in "$DOTFILES_DIR"/*; do
-        if [[ -d "$dir" ]] && [[ -f "$dir/packages.txt" ]]; then
-            local dirname="$(basename "$dir")"
-            # Exclude special directories
-            if [[ "$dirname" != "install" ]] && [[ "$dirname" != "scripts" ]] && [[ ! "$dirname" =~ ^\. ]]; then
-                dirs+=("$dirname")
-            fi
-        fi
-    done
-
-    echo "${packages[@]}"
-}
-
 show_help() {
     cat << EOF
 Usage: $(basename "$0") [OPTIONS] [DIRECTORIES...]
@@ -144,6 +128,7 @@ main() {
     check_root
 
     local install_all=false
+    local core_only=false
     local selected_dirs=()
     local all_packages=()
 
@@ -159,7 +144,7 @@ main() {
                 shift
                 ;;
             -c|--core-only)
-                # Just core packages (default behavior)
+                core_only=true
                 shift
                 ;;
             -*)
@@ -173,6 +158,15 @@ main() {
                 ;;
         esac
     done
+
+    if [[ "$core_only" == true ]] && { [[ "$install_all" == true ]] || [[ ${#selected_dirs[@]} -gt 0 ]]; }; then
+        log_error "--core-only cannot be combined with --all or directory names"
+        exit 1
+    fi
+
+    if [[ "$install_all" == true ]] && [[ ${#selected_dirs[@]} -gt 0 ]]; then
+        log_warning "--all given, ignoring directory names: ${selected_dirs[*]}"
+    fi
 
     log_info "Detecting package manager..."
     local pkg_manager=$(detect_package_manager)
