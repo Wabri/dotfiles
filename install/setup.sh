@@ -30,7 +30,7 @@ log_error() {
 set_zsh_as_default() {
     if ! command -v zsh &> /dev/null; then
         log_warning "Zsh is not installed, skipping shell change"
-        return 1
+        return 0
     fi
 
     local current_shell=$(basename "$SHELL")
@@ -47,7 +47,10 @@ set_zsh_as_default() {
     # Check if zsh is in /etc/shells
     if ! grep -q "^$zsh_path$" /etc/shells; then
         log_warning "Adding $zsh_path to /etc/shells"
-        echo "$zsh_path" | sudo tee -a /etc/shells > /dev/null
+        if ! echo "$zsh_path" | sudo tee -a /etc/shells > /dev/null; then
+            log_error "Failed to add $zsh_path to /etc/shells"
+            return 1
+        fi
     fi
 
     # Change shell
@@ -62,7 +65,7 @@ set_zsh_as_default() {
 setup_nvim() {
     if ! command -v nvim &> /dev/null; then
         log_warning "Neovim is not installed, skipping nvim setup"
-        return 1
+        return 0
     fi
 
     log_info "Setting up Neovim..."
@@ -81,7 +84,7 @@ setup_nvim() {
 setup_tmux() {
     if ! command -v tmux &> /dev/null; then
         log_warning "Tmux is not installed, skipping tmux setup"
-        return 1
+        return 0
     fi
 
     log_info "Setting up Tmux..."
@@ -91,7 +94,10 @@ setup_tmux() {
 
     if [[ ! -d "$tpm_dir" ]]; then
         log_info "Installing TPM (Tmux Plugin Manager)..."
-        git clone https://github.com/tmux-plugins/tpm "$tpm_dir"
+        if ! git clone https://github.com/tmux-plugins/tpm "$tpm_dir"; then
+            log_error "Failed to install TPM"
+            return 1
+        fi
         log_success "TPM installed. Press 'prefix + I' in tmux to install plugins"
     else
         log_success "TPM is already installed"
@@ -117,23 +123,34 @@ enable_systemd_services() {
 
     log_info "Found ${#services[@]} systemd user service(s)"
 
+    local rc=0
+
     for service in "${services[@]}"; do
         log_info "Enable $service? [y/N]"
         read -p "" -n 1 -r
         echo ""
 
         if [[ $REPLY =~ ^[Yy]$ ]]; then
-            systemctl --user enable "$service"
-            log_success "Enabled: $service"
+            if systemctl --user enable "$service"; then
+                log_success "Enabled: $service"
+            else
+                log_error "Failed to enable: $service"
+                rc=1
+            fi
         fi
     done
+
+    return $rc
 }
 
 install_fonts() {
     log_info "Updating font cache..."
 
     if command -v fc-cache &> /dev/null; then
-        fc-cache -fv > /dev/null 2>&1
+        if ! fc-cache -fv > /dev/null 2>&1; then
+            log_error "Failed to update font cache"
+            return 1
+        fi
         log_success "Font cache updated"
     else
         log_warning "fc-cache not found, skipping font cache update"
@@ -151,7 +168,10 @@ setup_asdf() {
 
         if [[ $REPLY =~ ^[Yy]$ ]]; then
             log_info "Installing ASDF $ASDF_VERSION..."
-            git clone https://github.com/asdf-vm/asdf.git "$HOME/.asdf" --branch "$ASDF_VERSION"
+            if ! git clone https://github.com/asdf-vm/asdf.git "$HOME/.asdf" --branch "$ASDF_VERSION"; then
+                log_error "Failed to install ASDF"
+                return 1
+            fi
             log_success "ASDF installed. Restart your shell to use it"
         fi
     else
@@ -159,28 +179,37 @@ setup_asdf() {
     fi
 }
 
+# Run every task even if one fails; set -e would otherwise stop at the
+# first non-zero return. Note: set -e is disabled inside functions called
+# from `||`, so each task checks its own commands and returns 1 on failure.
+run_task() {
+    local name="$1"
+    shift
+    if ! "$@"; then
+        FAILED_TASKS+=("$name")
+    fi
+    echo ""
+}
+
 main() {
+    FAILED_TASKS=()
+
     echo ""
     log_info "Running setup tasks..."
     echo ""
 
-    set_zsh_as_default
-    echo ""
+    run_task zsh set_zsh_as_default
+    run_task nvim setup_nvim
+    run_task tmux setup_tmux
+    run_task systemd enable_systemd_services
+    run_task fonts install_fonts
+    run_task asdf setup_asdf
 
-    setup_nvim
-    echo ""
-
-    setup_tmux
-    echo ""
-
-    enable_systemd_services
-    echo ""
-
-    install_fonts
-    echo ""
-
-    setup_asdf
-    echo ""
+    if [[ ${#FAILED_TASKS[@]} -gt 0 ]]; then
+        log_error "Setup finished with failures: ${FAILED_TASKS[*]}"
+        log_warning "Note: You may need to log out and back in for all changes to take effect"
+        exit 1
+    fi
 
     log_success "Setup tasks completed!"
     echo ""
