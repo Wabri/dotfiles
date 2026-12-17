@@ -118,7 +118,9 @@ enable_systemd_services() {
     # -type l: units stowed as per-file symlinks. maxdepth 1: skip *.wants/.
     local services=() unit
     while IFS= read -r -d '' unit; do
-        # Skip masked units (symlinks to /dev/null); enabling them fails.
+        # Skip dangling links and masked units (links to /dev/null);
+        # enabling them fails.
+        [[ -e "$unit" ]] || continue
         [[ "$(readlink -f "$unit")" == /dev/null ]] && continue
         services+=("$(basename "$unit")")
     done < <(find "$systemd_user_dir/" -maxdepth 1 -name "*.service" \( -type f -o -type l \) -print0 | sort -zu)
