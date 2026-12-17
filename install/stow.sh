@@ -41,7 +41,7 @@ check_stow() {
 
 # Packages whose target dir also holds runtime state (e.g. ~/.claude) must
 # never be folded into a single dir symlink, or that state lands in the repo.
-NO_FOLDING_PACKAGES=(claude)
+NO_FOLDING_PACKAGES=(claude git)
 
 stow_flags() {
     local package="$1" p
