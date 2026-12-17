@@ -230,12 +230,12 @@ main() {
 
     # Deduplicate packages (preserving order)
     local unique_packages=()
-    local seen_packages=()
+    local -A seen_packages=()
 
     for pkg in "${all_packages[@]}"; do
-        if [[ ! " ${seen_packages[@]} " =~ " ${pkg} " ]]; then
+        if [[ -z "${seen_packages[$pkg]:-}" ]]; then
             unique_packages+=("$pkg")
-            seen_packages+=("$pkg")
+            seen_packages[$pkg]=1
         fi
     done
 
