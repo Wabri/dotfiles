@@ -53,12 +53,9 @@ dotfiles status                  # Branch, uncommitted changes, ahead/behind; al
 dotfiles diff                    # Show differences between local and remote
 dotfiles commit "message"        # Stage ALL changes (git add -A) and commit
 dotfiles push                    # Push local commits to remote
-dotfiles update                  # Pull and restow ALL packages; alias: up
+dotfiles update                  # Pull and refresh the packages you have stowed; alias: up
 dotfiles version                 # Show CLI version, branch and commit
 ```
-
-> `dotfiles update` restows every package, including ones you never stowed.
-> If you only use a subset, `git pull` and `dotfiles stow <pkg…>` instead.
 
 Flatpak apps in `packages.flatpak.txt` are not installed by the CLI:
 `flatpak install flathub <app-id>`.

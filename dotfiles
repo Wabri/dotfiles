@@ -69,7 +69,7 @@ COMMANDS:
     diff                        Show differences between local and remote
     commit [message]            Stage all changes and commit (prompts if no message)
     push                        Push local commits to remote repository
-    update                      Pull latest changes and refresh symlinks
+    update                      Pull latest changes and refresh stowed packages
 
     help                        Show this help message
     version                     Show version information
@@ -331,34 +331,87 @@ cmd_update() {
         fi
     fi
 
-    # Pull changes
-    log_info "Pulling latest changes..."
-    if git pull; then
-        log_success "Successfully pulled latest changes"
-    else
-        log_error "Failed to pull changes"
+    # Fetch first, so nothing slow or interactive (network, SSH prompt)
+    # happens while packages are unstowed.
+    log_info "Fetching latest changes..."
+    if ! git fetch; then
+        log_error "Failed to fetch; nothing changed"
         exit 1
     fi
 
-    # Check if anything changed
-    local changes=$(git log HEAD@{1}..HEAD --oneline)
-    if [[ -z "$changes" ]]; then
-        log_info "Already up to date"
-    else
-        echo ""
-        log_info "Changes pulled:"
-        echo "$changes"
-        echo ""
-    fi
-
-    # Refresh symlinks (unstow then stow to remove obsolete symlinks)
-    log_info "Refreshing symlinks..."
-    if "$DOTFILES_DIR/install/stow.sh" --unstow && "$DOTFILES_DIR/install/stow.sh"; then
-        log_success "Symlinks refreshed"
-    else
-        log_error "Failed to refresh symlinks"
+    # Refresh only what is stowed now. Unstow before updating the tree so
+    # links to files removed upstream are cleaned up too.
+    local stowed_output
+    if ! stowed_output=$("$DOTFILES_DIR/install/stow.sh" --stowed); then
+        echo "$stowed_output"
+        log_error "Could not determine stowed packages"
         exit 1
     fi
+    local stowed=($stowed_output)
+
+    if [[ ${#stowed[@]} -gt 0 ]]; then
+        # If interrupted from here on, put the links back before exiting.
+        trap '"$DOTFILES_DIR/install/stow.sh" "${stowed[@]}"; exit 130' INT TERM HUP
+        trap '"$DOTFILES_DIR/install/stow.sh" "${stowed[@]}" >/dev/null 2>&1; exit 141' PIPE
+
+        log_info "Unstowing: ${stowed[*]}"
+        if ! "$DOTFILES_DIR/install/stow.sh" --unstow "${stowed[@]}"; then
+            log_error "Failed to unstow; restowing and stopping before the update"
+            "$DOTFILES_DIR/install/stow.sh" "${stowed[@]}" \
+                || log_error "Restow failed too; run: dotfiles stow ${stowed[*]}"
+            exit 1
+        fi
+    else
+        log_info "No stowed packages to refresh"
+    fi
+
+    # Fast-forward to the fetched upstream (local only, no network)
+    local before
+    before=$(git rev-parse HEAD)
+    local pull_ok=true
+    log_info "Updating to upstream..."
+    if git merge --ff-only '@{upstream}'; then
+        log_success "Successfully updated to upstream"
+    else
+        log_error "Cannot fast-forward (local and remote diverged?); merge or rebase by hand"
+        pull_ok=false
+    fi
+
+    if [[ "$pull_ok" == true ]]; then
+        local changes
+        changes=$(git log "$before"..HEAD --oneline)
+        if [[ -z "$changes" ]]; then
+            log_info "Already up to date"
+        else
+            echo ""
+            log_info "Changes pulled:"
+            echo "$changes"
+            echo ""
+        fi
+    fi
+
+    # Skip packages that were removed upstream
+    local restow=() package
+    for package in "${stowed[@]}"; do
+        if [[ -d "$DOTFILES_DIR/$package" ]]; then
+            restow+=("$package")
+        else
+            log_warning "Package removed upstream, not restowing: $package"
+        fi
+    done
+
+    if [[ ${#restow[@]} -gt 0 ]]; then
+        log_info "Restowing: ${restow[*]}"
+        if "$DOTFILES_DIR/install/stow.sh" "${restow[@]}"; then
+            log_success "Symlinks refreshed"
+        else
+            log_error "Failed to restow some packages; run: dotfiles list"
+            exit 1
+        fi
+    fi
+    trap - INT TERM HUP PIPE
+
+    [[ "$pull_ok" == true ]] || exit 1
 
     echo ""
     log_success "Update complete!"

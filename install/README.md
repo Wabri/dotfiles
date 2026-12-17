@@ -61,6 +61,7 @@ install/stow.sh [OPTIONS] [PACKAGES...]
 | `-h, --help` | Show help |
 | `-u, --unstow` | Remove symlinks (`stow -D`) |
 | `-n, --preview` | Dry run: for each link stow would create, show whether it is new, replaces an existing file (with a diff) or is already linked. A directory stow would fold shows up as a single entry |
+| `--stowed` | Print packages that have any link in `$HOME`, skipping (with a warning) those that conflict; used by `dotfiles update` |
 | `-l, --list` | List packages: `✓` stowed, `◐` partially stowed (e.g. new files after a `git pull`), `○` not stowed, `✗` conflicts with existing files or stow error |
 
 With no package names it acts on **all** packages: every top-level directory
@@ -129,20 +130,21 @@ not being installed, as well as a failing `chsh`, `git clone` or
 6. **asdf**: if `~/.asdf` is missing, asks `[y/N]` and clones the version
    pinned in `ASDF_VERSION` in `install/setup.sh`.
 
-## `dotfiles update` caveat
+## `dotfiles update`
 
-`update` asks `[y/N]` if the tree has uncommitted changes, runs `git pull`,
-then `install/stow.sh --unstow` and `install/stow.sh` with no package names.
-That restows **all** packages, including ones you never stowed. Because
-everything is unstowed first, a package that then hits a conflict stays
-unlinked and `update` exits non-zero. If the unstow pass itself fails, nothing
-is restowed. If you only use a subset, do it by hand
-instead:
+1. Asks `[y/N]` if the tree has uncommitted changes.
+2. Runs `git fetch`. If that fails, nothing is changed.
+3. Records the packages that have links in `$HOME` (`install/stow.sh
+   --stowed`) and unstows them, so links to files removed upstream are cleaned
+   up. Packages that currently conflict are skipped with a warning and keep
+   their links. If unstowing fails, it restows and stops.
+4. Fast-forwards to the fetched upstream (`git merge --ff-only`). If local and
+   remote have diverged, it stops after restowing; merge or rebase by hand.
+5. Restows the recorded packages, skipping any removed upstream.
 
-```bash
-git -C ~/dotfiles pull
-dotfiles stow nvim zsh tmux   # whatever you use
-```
+If interrupted (Ctrl-C, closed pipe) after step 3, it restows before exiting.
+Packages you never stowed are left alone. A package that conflicts only after
+the update stays unlinked and `update` exits non-zero; check `dotfiles list`.
 
 `commit` stages everything with `git add -A`; check `dotfiles status` first.
 
