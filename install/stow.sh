@@ -215,7 +215,7 @@ Stow dotfiles to home directory using GNU Stow.
 OPTIONS:
     -h, --help      Show this help message
     -u, --unstow    Unstow (remove symlinks) instead of stow
-    -l, --list      List packages (✓ = stowed, ○ = available)
+    -l, --list      List packages (✓ = stowed, ○ = available, ✗ = conflict)
     -n, --preview   Preview changes without applying (dry run)
 
 EXAMPLES:
@@ -228,19 +228,20 @@ EXAMPLES:
 EOF
 }
 
-is_package_stowed() {
+# Prints stowed | available | conflict, based on stow's dry run:
+# conflict = stow would abort; available = it would create links;
+# stowed = nothing to do.
+package_status() {
     local package="$1"
+    local stow_output
 
-    # Use stow's dry-run to check if package is already stowed
-    # If stow output is empty or says no changes, it's already stowed
-    local stow_output=$(stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1)
-
-    # If output contains "LINK:" it means stow wants to create links (not stowed)
-    # If output is empty or only warnings, it's already stowed
-    if echo "$stow_output" | grep -q "LINK:"; then
-        return 1  # Not stowed
+    if ! stow_output=$(stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1) \
+        || grep -q "would cause conflicts" <<< "$stow_output"; then
+        echo "conflict"
+    elif grep -q "LINK:" <<< "$stow_output"; then
+        echo "available"
     else
-        return 0  # Stowed (or empty package)
+        echo "stowed"
     fi
 }
 
@@ -249,11 +250,11 @@ list_packages() {
 
     echo "Dotfile packages:"
     for package in "${packages[@]}"; do
-        if is_package_stowed "$package"; then
-            echo -e "  ${GREEN}✓${NC} $package"
-        else
-            echo -e "  ${YELLOW}○${NC} $package"
-        fi
+        case "$(package_status "$package")" in
+            stowed)    echo -e "  ${GREEN}✓${NC} $package" ;;
+            available) echo -e "  ${YELLOW}○${NC} $package" ;;
+            conflict)  echo -e "  ${RED}✗${NC} $package (conflicts, see: dotfiles preview $package)" ;;
+        esac
     done
 }
 
