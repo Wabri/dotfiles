@@ -110,7 +110,9 @@ Install packages from packages.txt files.
 OPTIONS:
     -h, --help      Show this help message
     -a, --all       Install core packages + all directory-specific packages
-    -c, --core-only Install only core packages (default if no directories specified)
+                    (directory names given with it are ignored)
+    -c, --core-only Install only core packages (same as no arguments);
+                    cannot be combined with --all or directory names
 
 EXAMPLES:
     $(basename "$0")              # Install only core packages
@@ -120,6 +122,8 @@ EXAMPLES:
 PACKAGE FILES:
     Core packages:  packages.txt (always installed)
     Per-directory:  <dir>/packages.txt (optional, install with directory name)
+    Format:         one package per line; lines starting with # and empty
+                    lines are skipped (no trailing comments)
 
 EOF
 }
