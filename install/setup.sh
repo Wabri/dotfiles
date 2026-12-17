@@ -116,7 +116,14 @@ enable_systemd_services() {
 
     # Trailing slash: descend even if user/ itself is a stow symlink.
     # -type l: units stowed as per-file symlinks. maxdepth 1: skip *.wants/.
-    local services=($(find "$systemd_user_dir/" -maxdepth 1 -name "*.service" \( -type f -o -type l \) -exec basename {} \; | sort -u))
+    local services=() unit
+    while IFS= read -r -d '' unit; do
+        # Skip dangling links and masked units (links to /dev/null);
+        # enabling them fails.
+        [[ -e "$unit" ]] || continue
+        [[ "$(readlink -f "$unit")" == /dev/null ]] && continue
+        services+=("$(basename "$unit")")
+    done < <(find "$systemd_user_dir/" -maxdepth 1 -name "*.service" \( -type f -o -type l \) -print0 | sort -zu)
 
     if [[ ${#services[@]} -eq 0 ]]; then
         log_warning "No systemd user services found"
