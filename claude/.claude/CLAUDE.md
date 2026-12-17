@@ -16,7 +16,8 @@ rules live in CLAUDE.md files under `~/Workspaces`.
   rebasing pushed branches, or deleting branches only when I ask. Never check
   out or reset over my working tree to look at another branch — use a separate
   `git worktree`.
-- **Never work on the default branch** (`master`/`main`) unless I ask. If a
+- **Never work on the default branch** (`master`/`main`) unless I ask or the
+  repo's CLAUDE.md/AGENTS.md says otherwise. If a
   change starts while it's checked out, first create a new branch from it with
   a descriptive name, then commit there.
 - **Evidence discipline.** Scope logs to the incident window; don't mix other
