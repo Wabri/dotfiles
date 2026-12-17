@@ -73,12 +73,25 @@ get_stow_packages() {
 # other apps create there would land in the repo.
 SHARED_DIRS=(.config .local/bin .local/share)
 
+# True if $TARGET_DIR/<rel> or any parent below $TARGET_DIR is a symlink.
+path_has_symlink() {
+    local rel="$1"
+    while [[ -n "$rel" ]] && [[ "$rel" != "." ]]; do
+        [[ -L "$TARGET_DIR/$rel" ]] && return 0
+        rel="$(dirname "$rel")"
+    done
+    return 1
+}
+
 ensure_shared_dirs() {
     local package="$1" dir
     for dir in "${SHARED_DIRS[@]}"; do
-        if [[ -d "$DOTFILES_DIR/$package/$dir" ]] && [[ ! -e "$TARGET_DIR/$dir" ]]; then
-            mkdir -p "$TARGET_DIR/$dir"
-        fi
+        [[ -d "$DOTFILES_DIR/$package/$dir" ]] || continue
+        [[ -e "$TARGET_DIR/$dir" ]] && continue
+        # Never mkdir through a link (it would write into the repo), and
+        # leave dangling links for stow to report as a conflict.
+        path_has_symlink "$dir" && continue
+        mkdir -p "$TARGET_DIR/$dir"
     done
 }
 
