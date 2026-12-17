@@ -160,7 +160,10 @@ the update stays unlinked and `update` exits non-zero; check `dotfiles list`.
 
 ## Writing scripts
 
-- `#!/usr/bin/env bash` and `set -e`.
+- `#!/usr/bin/env bash` and `set -e`. For independent tasks, use a runner
+  like `run_task` in `setup.sh` that records failures and keeps going.
+- `set -e` is disabled inside functions called from `if`, `||` or `&&`:
+  check each command that can fail and `return 1` explicitly.
 - Use the shared logging helpers: `log_info`, `log_success`, `log_warning`,
   `log_error`.
 - Quote variables, use `[[ ]]`.
