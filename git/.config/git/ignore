@@ -1,0 +1,16 @@
+# Global git excludes (git's default location: ~/.config/git/ignore).
+# Files that tmux-tsaheylu templates and direnv add to projects.
+
+# === Tmux-Tsaheylu ===
+.template.tsaheylu
+
+# === asdf ===
+.tool-versions
+
+# === Direnv ===
+.envrc
+.direnv/
+
+# === VIM ===
+*.swp
+Session.vim

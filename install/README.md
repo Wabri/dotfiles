@@ -114,7 +114,7 @@ Details:
   doesn't turn a missing one into a link into the repo. Nothing is created
   through an existing link. `preview` doesn't create them, so
   on a fresh `$HOME` it may show e.g. `.config` as one link.
-- Packages in `NO_FOLDING_PACKAGES` (currently `claude`) are stowed with
+- Packages in `NO_FOLDING_PACKAGES` (currently `claude` and `git`) are stowed with
   `--no-folding`, so the target directories stay real directories and runtime
   state never ends up in the repo.
 - When stowing creates new links for a package that has a `packages.txt`, it
