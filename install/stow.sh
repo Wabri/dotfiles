@@ -217,6 +217,7 @@ OPTIONS:
     -u, --unstow    Unstow (remove symlinks) instead of stow
     -l, --list      List packages (✓ stowed, ◐ partial, ○ available, ✗ conflict)
     -n, --preview   Preview changes without applying (dry run)
+    --stowed        Print packages that have links in \$HOME, except conflicting ones
 
 EXAMPLES:
     $(basename "$0")              # Stow all packages
@@ -266,6 +267,22 @@ package_status() {
     fi
 }
 
+list_stowed_packages() {
+    local packages=($(get_stow_packages)) package
+
+    for package in "${packages[@]}"; do
+        if package_in_use "$package"; then
+            # Unstowing a conflicting package would drop its working links
+            # and the restow would fail, so leave it alone.
+            if [[ "$(package_status "$package")" == "conflict" ]]; then
+                log_warning "Skipping $package: conflicts with existing files (see: dotfiles preview $package)" >&2
+                continue
+            fi
+            echo "$package"
+        fi
+    done
+}
+
 list_packages() {
     local packages=($(get_stow_packages))
 
@@ -299,6 +316,10 @@ main() {
                 ;;
             -l|--list)
                 list_packages
+                exit 0
+                ;;
+            --stowed)
+                list_stowed_packages
                 exit 0
                 ;;
             -n|--preview)
