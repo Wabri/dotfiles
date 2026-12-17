@@ -68,10 +68,38 @@ get_stow_packages() {
     echo "${packages[@]}"
 }
 
+# Shared dirs that must stay real directories. If one is missing, stow
+# would fold it into a link to the first package that has it, and files
+# other apps create there would land in the repo.
+SHARED_DIRS=(.config .local/bin .local/share)
+
+# True if $TARGET_DIR/<rel> or any parent below $TARGET_DIR is a symlink.
+path_has_symlink() {
+    local rel="$1"
+    while [[ -n "$rel" ]] && [[ "$rel" != "." ]]; do
+        [[ -L "$TARGET_DIR/$rel" ]] && return 0
+        rel="$(dirname "$rel")"
+    done
+    return 1
+}
+
+ensure_shared_dirs() {
+    local package="$1" dir
+    for dir in "${SHARED_DIRS[@]}"; do
+        [[ -d "$DOTFILES_DIR/$package/$dir" ]] || continue
+        [[ -e "$TARGET_DIR/$dir" ]] && continue
+        # Never mkdir through a link (it would write into the repo), and
+        # leave dangling links for stow to report as a conflict.
+        path_has_symlink "$dir" && continue
+        mkdir -p "$TARGET_DIR/$dir"
+    done
+}
+
 stow_package() {
     local package="$1"
 
     log_info "Stowing: $package"
+    ensure_shared_dirs "$package"
 
     # Capture first: piping into `grep -q` kills stow with SIGPIPE before it
     # creates the links, while still reporting success.
