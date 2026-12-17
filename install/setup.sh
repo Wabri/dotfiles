@@ -114,7 +114,9 @@ enable_systemd_services() {
         return 0
     fi
 
-    local services=($(find "$systemd_user_dir" -name "*.service" -type f -exec basename {} \;))
+    # Trailing slash: descend even if user/ itself is a stow symlink.
+    # -type l: units stowed as per-file symlinks. maxdepth 1: skip *.wants/.
+    local services=($(find "$systemd_user_dir/" -maxdepth 1 -name "*.service" \( -type f -o -type l \) -exec basename {} \; | sort -u))
 
     if [[ ${#services[@]} -eq 0 ]]; then
         log_warning "No systemd user services found"
