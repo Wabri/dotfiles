@@ -122,8 +122,8 @@ EXAMPLES:
 PACKAGE FILES:
     Core packages:  packages.txt (always installed)
     Per-directory:  <dir>/packages.txt (optional, install with directory name)
-    Format:         one package per line; lines starting with # and empty
-                    lines are skipped (no trailing comments)
+    Format:         one package per line; lines with # in column 1 and empty
+                    lines are skipped (no indented or trailing comments)
 
 EOF
 }
