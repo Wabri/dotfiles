@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Wabri's Dotfiles Installation Script
-# Automated installation for openSUSE Tumbleweed
+# Entry point: profile-based bootstrap, or --all to stow everything
 
 set -e
 
@@ -51,22 +51,27 @@ EOF
 
 show_help() {
     cat << EOF
-Usage: $(basename "$0") [OPTIONS]
+Usage: $(basename "$0") [PROFILE] [-y]
+       $(basename "$0") --all [-y]
 
-Automated dotfiles installation (stows configs).
+Set up this machine. With a profile (or none: saved profile, then
+profiles/<hostname>.txt) this runs install/bootstrap.sh: dependencies,
+CLI, stow the profile's packages, install their system packages, setup.
 
 OPTIONS:
     -h, --help             Show this help message
-    -y, --yes              Skip the confirmation prompt
+    -a, --all              Only stow ALL packages (old behaviour; no
+                           packages, no setup)
+    -l, --list             List profiles (passed to bootstrap)
+    -y, --yes              Skip confirmation prompts (setup still asks
+                           per systemd service and for asdf)
+
+Other options go to install/bootstrap.sh (see: install/bootstrap.sh --help).
 
 EXAMPLES:
-    $(basename "$0")                      # Interactive installation
-    $(basename "$0") -y                   # Stow everything without asking
-
-RECOMMENDED WORKFLOW:
-    $(basename "$0")                      # Install dotfiles (stow configs)
-    dotfiles packages nvim zsh            # Install packages for specific tools
-    dotfiles setup                        # Run setup tasks
+    $(basename "$0") daedalus             # Set up from profiles/daedalus.txt
+    $(basename "$0")                      # Profile for this hostname
+    $(basename "$0") --all                # Stow everything
 
 EOF
 }
@@ -125,20 +130,38 @@ interactive_install() {
 main() {
     # Default options
     local auto_yes=false
+    local stow_all=false
+    local arg
 
-    # Parse arguments
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
+    for arg in "$@"; do
+        case "$arg" in
             -h|--help)
                 show_help
                 exit 0
+                ;;
+            -a|--all)
+                stow_all=true
+                ;;
+        esac
+    done
+
+    # Without --all, everything is handled by bootstrap (profile-based)
+    if [[ "$stow_all" != true ]]; then
+        exec bash "$SCRIPT_DIR/install/bootstrap.sh" "$@"
+    fi
+
+    # Parse arguments for --all mode
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -a|--all)
+                shift
                 ;;
             -y|--yes)
                 auto_yes=true
                 shift
                 ;;
             *)
-                log_error "Unknown option: $1"
+                log_error "Unknown option with --all: $1"
                 show_help
                 exit 1
                 ;;

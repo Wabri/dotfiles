@@ -57,10 +57,10 @@ stow_flags() {
 get_stow_packages() {
     local packages=()
 
-    # Get all directories that contain dotfiles (exclude hidden dirs, scripts, and install)
+    # Get all directories that contain dotfiles (exclude hidden dirs, scripts, install, profiles)
     for dir in "$DOTFILES_DIR"/*; do
         local dirname="$(basename "$dir")"
-        if [[ -d "$dir" ]] && [[ ! "$dirname" =~ ^\. ]] && [[ "$dirname" != "scripts" ]] && [[ "$dirname" != "install" ]]; then
+        if [[ -d "$dir" ]] && [[ ! "$dirname" =~ ^\. ]] && [[ "$dirname" != "scripts" ]] && [[ "$dirname" != "install" ]] && [[ "$dirname" != "profiles" ]]; then
             packages+=("$dirname")
         fi
     done

@@ -1,0 +1,18 @@
+# Profile for Daedalus (laptop: openSUSE Tumbleweed, niri)
+# One stow package per line; lines starting with '#' are comments.
+# Used by: dotfiles bootstrap daedalus
+alacritty
+bash
+browsir
+claude
+fuzzel
+ghostty
+gnome
+logseq
+niri
+nvim
+systemd-user
+templates
+tmux
+vim
+zsh
