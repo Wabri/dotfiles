@@ -258,7 +258,7 @@ main() {
     ensure_dependencies
 
     log_step 2 "dotfiles CLI"
-    bash "$DOTFILES_DIR/install-cli.sh"
+    bash "$SCRIPT_DIR/cli.sh"
 
     log_step 3 "Stowing packages"
     if ! bash "$SCRIPT_DIR/stow.sh" "${packages[@]}"; then

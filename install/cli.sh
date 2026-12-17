@@ -5,7 +5,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DOTFILES_CLI="$SCRIPT_DIR/dotfiles"
+DOTFILES_CLI="$(dirname "$SCRIPT_DIR")/dotfiles"
 
 # Colors
 GREEN='\033[0;32m'

@@ -7,11 +7,11 @@ the [main README](../README.md).
 
 ```
 dotfiles              # CLI entry point; dispatches to the scripts below
-install-cli.sh        # Links `dotfiles` into ~/.local/bin (or ~/bin)
-install.sh            # Runs install/bootstrap.sh; --all: stow every package
+install.sh            # Wrapper: runs install/bootstrap.sh with the same arguments
 profiles/             # <machine>.txt: stow packages per machine (not a package)
 install/
 ├── bootstrap.sh      # Set up a machine from a profile (chains the scripts below)
+├── cli.sh            # Links `dotfiles` into ~/.local/bin (or ~/bin)
 ├── stow.sh           # Stow / unstow / preview / list packages
 ├── packages.sh       # Install system packages from packages.txt files
 └── setup.sh          # Post-stow setup tasks (zsh, nvim, tmux, systemd, fonts, asdf)
@@ -30,7 +30,7 @@ install/
 `profiles`, `status`, `diff`, `commit`, `push` and `update` are implemented in
 the `dotfiles` script itself.
 
-## `install-cli.sh`
+## `install/cli.sh`
 
 Symlinks the repo's `dotfiles` script to `~/.local/bin/dotfiles` (falls back to
 `~/bin`, creates `~/.local/bin` if neither exists). An existing symlink is
@@ -40,12 +40,14 @@ target directory isn't in `PATH`.
 ## `install.sh`
 
 ```bash
-./install.sh daedalus       # same as install/bootstrap.sh daedalus
+./install.sh daedalus       # same as ./dotfiles bootstrap daedalus
 ./install.sh                # bootstrap with the saved or hostname profile
-./install.sh --all [-y]     # only stow every package (asks unless -y)
+./install.sh --help         # bootstrap's help
 ```
 
-Without `--all` all arguments go to `install/bootstrap.sh`.
+A wrapper kept for the familiar name: every argument goes to
+`install/bootstrap.sh`. The old `--all` mode is gone; to stow every package
+use `./dotfiles stow` with no names.
 
 ## `install/bootstrap.sh`
 
@@ -69,7 +71,7 @@ profile that no longer exists falls back to the hostname.
 Steps:
 
 1. Install `git`/`stow` if missing (asks; uses zypper, apt, dnf or pacman).
-2. `install-cli.sh`.
+2. `install/cli.sh` (links the CLI).
 3. `install/stow.sh <profile packages>`. On a conflict it stops: check with
    `dotfiles preview <pkg>`, move the files aside, run bootstrap again.
 4. Saves the profile, then `install/packages.sh <profile packages>`
