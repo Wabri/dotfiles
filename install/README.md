@@ -123,8 +123,8 @@ and the script exits non-zero.
 4. **systemd user services**: for each `*.service` under
    `~/.config/systemd/user/`, asks `[y/N]` and runs `systemctl --user enable`.
    Works whether stow linked a parent directory, `user/` itself or each unit
-   file. Only top-level units are offered (not `*.wants/`), and timers are not
-   offered; they are enabled by the committed `*.wants/` links.
+   file. Only top-level units are offered (not `*.wants/`, not masked units), and
+   timers are not offered; they are enabled by the committed `*.wants/` links.
 5. **Fonts**: `fc-cache -fv`.
 6. **asdf**: if `~/.asdf` is missing, asks `[y/N]` and clones the version
    pinned in `ASDF_VERSION` in `install/setup.sh`.
