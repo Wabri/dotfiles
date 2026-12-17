@@ -7,7 +7,6 @@ browsir
 claude
 fuzzel
 ghostty
-gnome
 logseq
 niri
 nvim
