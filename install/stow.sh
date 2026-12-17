@@ -236,7 +236,8 @@ preview_package() {
 
 show_help() {
     cat << EOF
-Usage: $(basename "$0") [OPTIONS] [PACKAGES...]
+Usage: $(basename "$0") [-u | -n] PACKAGES...
+       $(basename "$0") -l | --stowed
 
 Stow dotfiles to home directory using GNU Stow.
 
@@ -248,7 +249,6 @@ OPTIONS:
     --stowed        Print packages that have links in \$HOME, except conflicting ones
 
 EXAMPLES:
-    $(basename "$0")              # Stow all packages
     $(basename "$0") nvim zsh     # Stow only nvim and zsh
     $(basename "$0") -u sway      # Unstow sway
     $(basename "$0") -l           # List all packages with status
@@ -361,9 +361,13 @@ main() {
         esac
     done
 
-    # If no packages specified, use all
+    # Never default to "all packages": stowing (or unstowing) everything by
+    # accident links configs for every WM/tool, or drops every link.
     if [[ ${#selected_packages[@]} -eq 0 ]]; then
-        selected_packages=($(get_stow_packages))
+        log_error "No packages given"
+        echo "  Name them, e.g.: dotfiles $action nvim zsh   (see: dotfiles list)"
+        echo "  To set up this machine's packages: dotfiles bootstrap"
+        exit 1
     fi
 
     log_info "Action: $action"
@@ -374,6 +378,14 @@ main() {
     local failed=0
 
     for package in "${selected_packages[@]}"; do
+        # "" or "." would make stow link the whole repo root into $HOME
+        case "$package" in
+            ""|.|..|*/*|.*|install|profiles)
+                log_error "Not a stow package: '$package'"
+                failed=$((failed + 1))
+                continue
+                ;;
+        esac
         if [[ ! -d "$DOTFILES_DIR/$package" ]]; then
             log_error "Package not found: $package"
             failed=$((failed + 1))
