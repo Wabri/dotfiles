@@ -68,10 +68,25 @@ get_stow_packages() {
     echo "${packages[@]}"
 }
 
+# Shared dirs that must stay real directories. If one is missing, stow
+# would fold it into a link to the first package that has it, and files
+# other apps create there would land in the repo.
+SHARED_DIRS=(.config .local/bin .local/share)
+
+ensure_shared_dirs() {
+    local package="$1" dir
+    for dir in "${SHARED_DIRS[@]}"; do
+        if [[ -d "$DOTFILES_DIR/$package/$dir" ]] && [[ ! -e "$TARGET_DIR/$dir" ]]; then
+            mkdir -p "$TARGET_DIR/$dir"
+        fi
+    done
+}
+
 stow_package() {
     local package="$1"
 
     log_info "Stowing: $package"
+    ensure_shared_dirs "$package"
 
     # Capture first: piping into `grep -q` kills stow with SIGPIPE before it
     # creates the links, while still reporting success.

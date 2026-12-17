@@ -70,6 +70,10 @@ except hidden ones, `install/` and `scripts/`.
 Details:
 
 - Target is always `$HOME`.
+- Before stowing, missing shared dirs the package uses (`~/.config`,
+  `~/.local/bin`, `~/.local/share`, see `SHARED_DIRS`) are created, so stow
+  never turns them into a link into the repo. `preview` doesn't create them, so
+  on a fresh `$HOME` it may show e.g. `.config` as one link.
 - Packages in `NO_FOLDING_PACKAGES` (currently `claude`) are stowed with
   `--no-folding`, so the target directories stay real directories and runtime
   state never ends up in the repo.
