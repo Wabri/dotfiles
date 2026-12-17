@@ -31,9 +31,10 @@ assignee's hypothesis, related or duplicate tickets — ask me to paste them.
 - **GitLab CI jobs** (gitlab.suse.de): logs need a login. There is no `glab`
   here, so ask me to paste the job log, its commit SHA, and whether earlier
   runs of the same job failed. Don't guess the log from the ticket excerpt.
-- **openQA jobs**: the read API is public, e.g.
-  `curl -s https://openqa.suse.de/api/v1/jobs/<id> | jq .job` (o3:
-  openqa.opensuse.org). Compare with the last passing run of the same scenario.
+- **openQA jobs**: `curl -s https://<host>/api/v1/jobs/<id> | jq .job`. o3
+  (openqa.opensuse.org) is public; OSD (openqa.suse.de) needs the SUSE VPN. If
+  an OSD request times out or fails to resolve, ask me to connect or paste the
+  job JSON; don't guess. Compare with the last passing run of the same scenario.
 - **Grafana / monitoring links**: ask me for the panel data or a screenshot.
 
 Establish the time window from the evidence and keep everything scoped to it.
