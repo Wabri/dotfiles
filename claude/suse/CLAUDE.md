@@ -51,11 +51,7 @@ actions` where relevant, `auto_review:"<regex>":retry` when the failure is
 machine-detectable, size estimate (S/M/L), related links. Flag existing tickets
 that deviate. Ticket comments: short.
 
-**Code review** — Blocking and non-blocking concerns visually separate. Prefix
-`suggestion(non-blocking):` / `question(non-blocking):`. Quote the line. State
-the consequence of not fixing it. Check out the branch in a separate worktree
-and run lint/tests before reviewing. Flag commits whose type doesn't match the
-change (e.g. `refactor:` that changes behaviour).
+**Code review** — use the `review-pr` skill.
 
 **Commits** — Conventional prefixes (`feat:`, `fix:`, `refactor:`, …), gitlint
 clean. qem-bot uses Motivation / Design Choices / Benefits in the body.
