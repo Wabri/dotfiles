@@ -110,7 +110,11 @@ dotfiles stow mytool
 - **Module structure:** `dotfiles` CLI → `install/stow.sh`, `install/packages.sh`, `install/setup.sh`; `install.sh` is a one-shot wrapper around `install/stow.sh`
 
 **Code style:**
-- Use `set -e` for fail-fast behavior
+- Use `set -e` for fail-fast behavior. Scripts that run independent tasks
+  (`install/setup.sh`) collect failures instead and report them at the end.
+  Remember that `set -e` is off inside functions called from an `if`/`while`
+  condition, after `!`, or on the left of `&&`/`||`, so those must check
+  their own commands
 - Consistent logging: `log_info`, `log_success`, `log_warning`, `log_error`
 - Quote variables: `"$variable"` not `$variable`
 - Use `[[ ]]` for conditions, not `[ ]`
