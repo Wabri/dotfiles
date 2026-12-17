@@ -80,7 +80,7 @@ Full script reference and troubleshooting: [install/README.md](install/README.md
 - 🐚 Shells: zsh, bash
 - ✏️ Editors: Neovim (extensive plugin setup), vim
 - 🛠️ Development tools: tmux, asdf (the tool is cloned by `dotfiles setup`; `asdf/.tool-versions` is gitignored, so that stow package exists only locally)
-- 🌿 `git`: global git excludes at `~/.config/git/ignore` (git's default path; don't set `core.excludesFile`), ignoring the files templates and direnv add to projects
+- 🌿 `git`: global git excludes at `~/.config/git/ignore` (git's default path; don't set `core.excludesFile`), ignoring the files templates and direnv add to projects. Stowed with `--no-folding` automatically, so `~/.config/git` stays a real directory
 - 🎨 Bars, launchers, notifications, lock: waybar, rofi, wofi, fuzzel, mako, dunst, swaync, swaylock, picom
 - 📦 Apps: logseq, spicetify, browsir
 - ⚙️ `systemd-user`: user units (git-auto-sync timer, konveyor widgets), the `git-auto-sync` script, and a link that enables DankMaterialShell under niri
