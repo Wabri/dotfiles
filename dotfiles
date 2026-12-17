@@ -60,7 +60,7 @@ COMMANDS:
     stow <packages...>          Stow (symlink) dotfile packages
     unstow <packages...>        Unstow (remove symlinks) packages
     preview <packages...>       Preview what would be stowed (dry run)
-    list                        List packages (✓ stowed, ○ available, ✗ conflict)
+    list                        List packages (✓ stowed, ◐ partial, ○ available, ✗ conflict)
 
     packages <packages...>      Install system packages for specific tools
     setup                       Run setup tasks (zsh, nvim, tmux, asdf)

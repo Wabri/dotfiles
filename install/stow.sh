@@ -215,7 +215,7 @@ Stow dotfiles to home directory using GNU Stow.
 OPTIONS:
     -h, --help      Show this help message
     -u, --unstow    Unstow (remove symlinks) instead of stow
-    -l, --list      List packages (✓ = stowed, ○ = available, ✗ = conflict)
+    -l, --list      List packages (✓ stowed, ◐ partial, ○ available, ✗ conflict)
     -n, --preview   Preview changes without applying (dry run)
 
 EXAMPLES:
@@ -228,18 +228,39 @@ EXAMPLES:
 EOF
 }
 
-# Prints stowed | available | conflict, based on stow's dry run:
-# conflict = stow would abort; available = it would create links;
-# stowed = nothing to do.
+# True if any target in $TARGET_DIR is a symlink into this package (a file
+# link, or a directory link when stow folded it).
+package_in_use() {
+    local package="$1"
+    local pkg_dir="$DOTFILES_DIR/$package"
+    local path rel target
+
+    while IFS= read -r -d '' path; do
+        rel="${path#"$pkg_dir"/}"
+        target="$TARGET_DIR/$rel"
+        if [[ -L "$target" ]] && [[ "$(readlink -f "$target")" == "$(readlink -f "$path")" ]]; then
+            return 0
+        fi
+    done < <(find "$pkg_dir" -mindepth 1 -print0)
+
+    return 1
+}
+
+# Prints the package state, based on stow's dry run and existing links:
+#   conflict  - stow would abort (e.g. a real file is in the way)
+#   stowed    - nothing left to link, and links into the package exist
+#   partial   - some links exist, but stow would create more
+#   available - no links into the package
 package_status() {
     local package="$1"
     local stow_output
 
-    if ! stow_output=$(stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1) \
-        || grep -q "would cause conflicts" <<< "$stow_output"; then
+    if ! stow_output=$(stow $(stow_flags "$package") -d "$DOTFILES_DIR" -t "$TARGET_DIR" -n -v "$package" 2>&1); then
         echo "conflict"
-    elif grep -q "LINK:" <<< "$stow_output"; then
+    elif ! package_in_use "$package"; then
         echo "available"
+    elif grep -q "LINK:" <<< "$stow_output"; then
+        echo "partial"
     else
         echo "stowed"
     fi
@@ -252,6 +273,7 @@ list_packages() {
     for package in "${packages[@]}"; do
         case "$(package_status "$package")" in
             stowed)    echo -e "  ${GREEN}✓${NC} $package" ;;
+            partial)   echo -e "  ${YELLOW}◐${NC} $package (partially stowed, run: dotfiles stow $package)" ;;
             available) echo -e "  ${YELLOW}○${NC} $package" ;;
             conflict)  echo -e "  ${RED}✗${NC} $package (conflicts, see: dotfiles preview $package)" ;;
         esac

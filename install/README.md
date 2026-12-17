@@ -61,7 +61,7 @@ install/stow.sh [OPTIONS] [PACKAGES...]
 | `-h, --help` | Show help |
 | `-u, --unstow` | Remove symlinks (`stow -D`) |
 | `-n, --preview` | Dry run: for each link stow would create, show whether it is new, replaces an existing file (with a diff) or is already linked. A directory stow would fold shows up as a single entry |
-| `-l, --list` | List packages: `✓` stowed, `○` not stowed, `✗` conflicts with existing files |
+| `-l, --list` | List packages: `✓` stowed, `◐` partially stowed (e.g. new files after a `git pull`), `○` not stowed, `✗` conflicts with existing files or stow error |
 
 With no package names it acts on **all** packages: every top-level directory
 except hidden ones, `install/` and `scripts/`.
