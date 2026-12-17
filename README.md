@@ -42,7 +42,7 @@ install packages or run setup.
 **Using the CLI:**
 ```bash
 dotfiles help                    # Show all commands
-dotfiles list                    # List packages (✓ stowed, ○ available); alias: ls
+dotfiles list                    # List packages (✓ stowed, ◐ partial, ○ available, ✗ conflict); alias: ls
 dotfiles stow nvim zsh           # Stow specific configs (no args = all packages)
 dotfiles unstow sway             # Remove symlinks for a package (no args = ALL packages)
 dotfiles preview sway            # Dry run: show what would be linked, with file diffs
