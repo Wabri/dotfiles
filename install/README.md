@@ -38,15 +38,15 @@ target directory isn't in `PATH`.
 
 ```bash
 ./install.sh            # asks for confirmation, then stows everything
+./install.sh -y         # same, without the prompt
 ./install.sh --help
 ```
 
-1. Asks `Proceed with installation? [Y/n]`.
+1. Asks `Proceed with installation? [Y/n]` (skipped with `-y/--yes`).
 2. Checks that `git` and `stow` are installed.
 3. Runs `install/stow.sh` with no arguments, i.e. stows **every** package.
 
 It does not install packages or run setup; it prints those as next steps.
-`-y/--yes` is accepted but currently has no effect (the prompt is still shown).
 
 If you only want some configs, skip `install.sh` and use `dotfiles stow <pkg…>`.
 

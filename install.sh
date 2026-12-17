@@ -57,10 +57,11 @@ Automated dotfiles installation (stows configs).
 
 OPTIONS:
     -h, --help             Show this help message
-    -y, --yes              Automatic yes to prompts
+    -y, --yes              Skip the confirmation prompt
 
 EXAMPLES:
     $(basename "$0")                      # Interactive installation
+    $(basename "$0") -y                   # Stow everything without asking
 
 RECOMMENDED WORKFLOW:
     $(basename "$0")                      # Install dotfiles (stow configs)
@@ -92,17 +93,6 @@ check_dependencies() {
     log_success "All required dependencies found"
 }
 
-run_packages() {
-    log_header "Installing packages"
-
-    if [[ -f "$SCRIPT_DIR/install/packages.sh" ]]; then
-        bash "$SCRIPT_DIR/install/packages.sh"
-    else
-        log_error "Packages script not found"
-        exit 1
-    fi
-}
-
 run_stow() {
     log_header "Stowing dotfiles"
 
@@ -110,17 +100,6 @@ run_stow() {
         bash "$SCRIPT_DIR/install/stow.sh"
     else
         log_error "Stow script not found"
-        exit 1
-    fi
-}
-
-run_post_install() {
-    log_header "Running post-installation tasks"
-
-    if [[ -f "$SCRIPT_DIR/install/post-install.sh" ]]; then
-        bash "$SCRIPT_DIR/install/post-install.sh"
-    else
-        log_error "Post-install script not found"
         exit 1
     fi
 }
@@ -145,7 +124,7 @@ interactive_install() {
 
 main() {
     # Default options
-    INTERACTIVE=true
+    local auto_yes=false
 
     # Parse arguments
     while [[ $# -gt 0 ]]; do
@@ -155,7 +134,7 @@ main() {
                 exit 0
                 ;;
             -y|--yes)
-                AUTO_YES=true
+                auto_yes=true
                 shift
                 ;;
             *)
@@ -166,8 +145,10 @@ main() {
         esac
     done
 
-    # Run interactive mode if no options specified
-    if [[ "$INTERACTIVE" == true ]]; then
+    # Confirm unless -y was given
+    if [[ "$auto_yes" == true ]]; then
+        show_banner
+    else
         interactive_install
     fi
 

@@ -123,4 +123,3 @@ dotfiles stow mytool
   `dotfiles preview <pkg>` to see them, move them away, then stow again
 - Package names are passed to the package manager as-is; some don't exist or
   are named differently outside openSUSE
-- `install.sh -y` is accepted but has no effect yet
