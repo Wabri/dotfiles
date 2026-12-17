@@ -112,8 +112,9 @@ dotfiles stow mytool
 **Code style:**
 - Use `set -e` for fail-fast behavior. Scripts that run independent tasks
   (`install/setup.sh`) collect failures instead and report them at the end.
-  Remember that `set -e` is off inside functions called from `if`, `||` or
-  `&&`, so those must check their own commands
+  Remember that `set -e` is off inside functions called from an `if`/`while`
+  condition, after `!`, or on the left of `&&`/`||`, so those must check
+  their own commands
 - Consistent logging: `log_info`, `log_success`, `log_warning`, `log_error`
 - Quote variables: `"$variable"` not `$variable`
 - Use `[[ ]]` for conditions, not `[ ]`
