@@ -35,15 +35,17 @@ one per line (lines starting with `#` are comments). Bootstrap remembers the pro
 `dotfiles status` and `dotfiles update` then warn about profile packages that
 are not stowed. For a new machine, copy a profile, adjust it, commit it.
 
+`./install.sh [profile]` is the same as `./dotfiles bootstrap [profile]`;
+`./dotfiles` also works straight from the clone before it is installed.
+
 **By hand** (single configs):
 ```bash
-./install-cli.sh                   # links 'dotfiles' into ~/.local/bin
-dotfiles stow nvim zsh
+./dotfiles stow nvim zsh           # from the clone; install/cli.sh links it into ~/.local/bin
 dotfiles packages nvim zsh         # core packages.txt is always included
 dotfiles setup                     # zsh, nvim, tmux, systemd user services, fonts, asdf
 ```
 
-`./install.sh --all` only stows **every** package (no packages, no setup).
+`./dotfiles stow` with no package names stows **every** package.
 
 **Using the CLI:**
 ```bash
@@ -115,7 +117,7 @@ dotfiles stow mytool
 **Architecture:**
 - **Why Bash?** Universal on Linux, no runtime dependencies, easy to read/modify
 - **Why GNU Stow?** Simple symlink management, handles directories automatically, battle-tested
-- **Module structure:** `dotfiles` CLI → `install/stow.sh`, `install/packages.sh`, `install/setup.sh`, `install/bootstrap.sh` (which chains them per profile); `install.sh` runs bootstrap, or stows everything with `--all`
+- **Module structure:** `dotfiles` CLI → `install/stow.sh`, `install/packages.sh`, `install/setup.sh`, `install/bootstrap.sh` (which chains them per profile); `install.sh` is a wrapper for bootstrap
 
 **Code style:**
 - Use `set -e` for fail-fast behavior. Scripts that run independent tasks
