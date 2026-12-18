@@ -159,6 +159,7 @@ print_manual_steps() {
         steps+=("Link the SUSE CLAUDE.md into the SUSE workspaces (see claude/README.md)")
         steps+=("Recreate ~/.claude/settings.json (not in the repo)")
     fi
+    [[ "$packages" == *" opencode "* ]] && steps+=("Create ~/.secrets/helmcode_url and ~/.secrets/helmcode_suse_api_key (one value each, no trailing newline, chmod 600)")
     steps+=("Install the flatpaks you want: flatpak install flathub <app-id> (see packages.flatpak.txt)")
     if ! command -v dotfiles &> /dev/null; then
         local cli_dir="\$HOME/.local/bin"

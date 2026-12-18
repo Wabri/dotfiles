@@ -1,0 +1,2 @@
+# opencode coding agent (config: Helmcode provider)
+opencode

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Default: DeepSeek V4.1 Flash 1214 on Helmcode. Use the model key, not the
+  // display name: deepseek-v4-flash is the older 1017 model.
+  "model": "helmcode/deepseek-v4.1-flash-1214",
+  "websearch": false,
+  "formatter": true,
+  "snapshots": false,
+  // Deny the read tool on credential files. This doesn't cover bash/grep, and
+  // external_directory "ask" only guards paths outside the project.
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" },
+    { "action": "read", "resource": "*.secrets/*", "effect": "deny" },
+    { "action": "read", "resource": "*.netrc", "effect": "deny" },
+    { "action": "read", "resource": "*.aws/*", "effect": "deny" },
+    { "action": "read", "resource": "*.config/gcloud/*", "effect": "deny" },
+    { "action": "read", "resource": "*.kube/config", "effect": "deny" },
+    { "action": "read", "resource": "*.config/openqa/client.conf*", "effect": "deny" },
+    { "action": "read", "resource": "*.envrc", "effect": "deny" }
+  ],
+  "policies": [
+    { "action": "tool.use", "resource": "read:*.secrets/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.netrc", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.aws/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.config/gcloud/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.kube/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.config/openqa/client.conf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.envrc", "effect": "deny" }
+  ],
+  "providers": {
+    // URL and key live outside the repo, one value per file, no trailing
+    // newline: ~/.secrets/helmcode_url, ~/.secrets/helmcode_suse_api_key
+    "helmcode": {
+      "name": "Helmcode",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "{file:~/.secrets/helmcode_url}",
+        "apiKey": "{file:~/.secrets/helmcode_suse_api_key}",
+        "timeout": 12000000,
+        "chunkTimeout": 12000000
+      },
+      "models": {
+        "deepseek-v4.1-flash-1214": {
+          "name": "DeepSeek V4.1 Flash (1214)",
+          "limit": { "context": 1000000, "input": 967232, "output": 32768 },
+          "capabilities": {
+            "input": ["text"],
+            "output": ["text"],
+            "reasoning": { "supported": true, "effort": ["low", "medium", "high"] }
+          }
+        },
+        "qwen4-35b-a3b": {
+          "name": "Qwen 4 (Helmcode)",
+          "limit": { "context": 1048576, "input": 1015808, "output": 32768 },
+          "capabilities": {
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": { "supported": true, "effort": ["low", "medium", "high", "xhigh"] }
+          }
+        }
+      }
+    }
+  }
+}

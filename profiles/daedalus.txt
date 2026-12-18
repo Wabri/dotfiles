@@ -11,6 +11,7 @@ git
 logseq
 niri
 nvim
+opencode
 systemd-user
 templates
 tmux
