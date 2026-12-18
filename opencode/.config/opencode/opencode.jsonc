@@ -54,6 +54,23 @@
     { "action": "shell", "resource": "*.netrc*", "effect": "deny" },
     { "action": "shell", "resource": "*.envrc*", "effect": "deny" }
   ],
+  // Agents shared with Claude Code: the prompt is the Claude agent file
+  // (from the claude package; its frontmatter comes along as plain text), so
+  // both tools use the same instructions. The description is a copy: keep it
+  // in sync. If the file is missing, opencode still starts but the agent
+  // gets an empty prompt.
+  // Only add deny/ask rules here: agent rules come after the global ones
+  // and the last match wins, so an allow would undo the credential denies.
+  "agents": {
+    "reviewer": {
+      "description": "Reviews the current uncommitted diff for correctness bugs. Use after finishing a code change, before committing.",
+      "mode": "subagent",
+      "system": "{file:~/.claude/agents/reviewer.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    }
+  },
   "providers": {
     // URL and key live outside the repo, one value per file, no trailing
     // newline: ~/.secrets/helmcode_url, ~/.secrets/helmcode_suse_api_key
