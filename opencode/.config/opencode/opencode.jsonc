@@ -6,27 +6,53 @@
   "websearch": false,
   "formatter": true,
   "snapshots": false,
-  // Deny the read tool on credential files. This doesn't cover bash/grep, and
-  // external_directory "ask" only guards paths outside the project.
+  // Keep credential files out of the model's context. Checked on opencode
+  // 2.5.1 with dummy files (read tool and shell `cat`, also with --auto):
+  // - external_directory stops the read tool and subagents outside the
+  //   project, but not shell commands: each directory also needs a "shell"
+  //   rule (the action is "shell", not "bash"), matched against the whole
+  //   command text. So harmless commands naming these paths are denied too,
+  //   e.g. `git add -f .envrc`: run those yourself.
+  // - "~/" expands to $HOME; "*.name" only matches a path relative to the
+  //   project, hence both forms for .secrets/.netrc.
+  // - The "~/..." read rules also cover running opencode from $HOME, where
+  //   external_directory doesn't apply.
+  // - Shell rules match a name anywhere in the command (".ssh", "gcloud/",
+  //   "client.conf" for openQA), so relative paths after `cd` are caught too.
+  // - Not a sandbox: shell globs (`cat ~/.s?h/*`), and inside a project the
+  //   grep tool, `grep -r` or `env` (direnv exports .envrc into opencode's
+  //   environment) still get through.
+  // - Every other /tmp path asks: only opencode's own /tmp/opencode is allowed.
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
-    { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.secrets/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.gnupg/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.aws/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.kube/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.config/gcloud/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.config/openqa/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.secrets/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.gnupg/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.aws/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.kube/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.config/gcloud/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.config/openqa/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.netrc", "effect": "deny" },
     { "action": "read", "resource": "*.secrets/*", "effect": "deny" },
     { "action": "read", "resource": "*.netrc", "effect": "deny" },
-    { "action": "read", "resource": "*.aws/*", "effect": "deny" },
-    { "action": "read", "resource": "*.config/gcloud/*", "effect": "deny" },
-    { "action": "read", "resource": "*.kube/config", "effect": "deny" },
-    { "action": "read", "resource": "*.config/openqa/client.conf*", "effect": "deny" },
-    { "action": "read", "resource": "*.envrc", "effect": "deny" }
-  ],
-  "policies": [
-    { "action": "tool.use", "resource": "read:*.secrets/*", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:*.netrc", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:*.aws/*", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:*.config/gcloud/*", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:*.kube/config", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:*.config/openqa/client.conf*", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:*.envrc", "effect": "deny" }
+    { "action": "read", "resource": "*.envrc", "effect": "deny" },
+    { "action": "shell", "resource": "*.secrets*", "effect": "deny" },
+    { "action": "shell", "resource": "*.ssh*", "effect": "deny" },
+    { "action": "shell", "resource": "*.gnupg*", "effect": "deny" },
+    { "action": "shell", "resource": "*.aws*", "effect": "deny" },
+    { "action": "shell", "resource": "*.kube*", "effect": "deny" },
+    { "action": "shell", "resource": "*gcloud/*", "effect": "deny" },
+    { "action": "shell", "resource": "*client.conf*", "effect": "deny" },
+    { "action": "shell", "resource": "*.netrc*", "effect": "deny" },
+    { "action": "shell", "resource": "*.envrc*", "effect": "deny" }
   ],
   "providers": {
     // URL and key live outside the repo, one value per file, no trailing
