@@ -84,7 +84,7 @@ Full script reference and troubleshooting: [install/README.md](install/README.md
 - 🎨 Bars, launchers, notifications, lock: waybar, rofi, wofi, fuzzel, mako, dunst, swaync, swaylock, picom
 - 📦 Apps: logseq, spicetify, browsir
 - ⚙️ `systemd-user`: user units (git-auto-sync timer, konveyor widgets), the `git-auto-sync` script, and a link that enables DankMaterialShell under niri
-- 📁 `templates`: [tmux-tsaheylu](https://github.com/Wabri/Tmux-tsaheylu) project templates in `~/Templates/Tmux-Tsaheylu`: `default` (applied to every new/cloned project), `go`, `rust`, `python`, `node`. Applying one (`prefix T`) appends each of its files to the file with the same name in the project root, so keep templates flat. `~/Templates` links into this repo: create `~/Templates/Tmux-Tsaheylu/<name>/` and commit it, using `git add -f` for `.envrc`/`.tool-versions` (this repo's `.gitignore` ignores them)
+- 📁 `templates`: [tmux-tsaheylu](https://github.com/Wabri/Tmux-tsaheylu) project templates in `~/Templates/Tmux-Tsaheylu`: `default` (applied to every new/cloned project), `go`, `rust`, `python`, `node`, `perl` (this worktree's `lib/` and `script/` first on `PERL5LIB`/`PATH`). Applying one (`prefix T`) appends each of its files to the file with the same name in the project root, so keep templates flat. `~/Templates` links into this repo: create `~/Templates/Tmux-Tsaheylu/<name>/` and commit it, using `git add -f` for `.envrc`/`.tool-versions` (this repo's `.gitignore` ignores them)
 - 🔧 `scripts`: helpers for `~/.local/bin` (`dotfiles stow scripts`); not listed by `dotfiles list`
 - 🤖 `claude`: Claude Code config. Stowed with `--no-folding` automatically; see [claude/README.md](claude/README.md) for the parts that need manual linking
 
