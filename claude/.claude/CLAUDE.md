@@ -26,7 +26,10 @@ rules live in CLAUDE.md files under `~/Workspaces`.
 - **Review before commit.** After finishing a code change in a git repository,
   before proposing a commit, run the `reviewer` agent on the diff. Fix blocking
   findings and re-review, at most 2 rounds; then show me the remaining
-  non-blocking ones.
+  non-blocking ones. Only if the reviewer reports no blocking findings and the
+  current branch is not `main`/`master`, run the `pr-drafter` agent (passing
+  the reviewer result) to draft a PR title and description, and show me the
+  draft.
 - **Repo rules first.** Read the repo's `AGENTS.md` / `CONTRIBUTING.md` before
   changing code and match surrounding style. If the repo's AGENTS.md conflicts
   with a CLAUDE.md, AGENTS.md wins for that repo.

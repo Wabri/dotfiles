@@ -1,9 +1,10 @@
 # claude
 
-Claude Code config: global `CLAUDE.md`, the `reviewer` agent and skills.
-opencode uses them too (see the `opencode` package): it reads the `CLAUDE.md`
-files and skills itself, and its `reviewer` agent loads
-`~/.claude/agents/reviewer.md` as its prompt, so keep that path.
+Claude Code config: global `CLAUDE.md`, the `reviewer` and `pr-drafter` agents
+and skills. opencode uses them too (see the `opencode` package): it reads the
+`CLAUDE.md` files and skills itself, and its agents load
+`~/.claude/agents/reviewer.md` and `~/.claude/agents/pr-drafter.md` as their
+prompts, so keep those paths.
 
 Stow it with `--no-folding`, so `~/.claude/skills` and `~/.claude/agents` stay
 real folders and only these files are linked. Otherwise stow links the whole

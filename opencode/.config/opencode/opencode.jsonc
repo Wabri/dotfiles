@@ -69,6 +69,14 @@
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" }
       ]
+    },
+    "pr-drafter": {
+      "description": "Drafts a PR/MR title and description from the current branch changes. Use only after the reviewer agent reports no blocking findings, when the current branch is not main/master.",
+      "mode": "subagent",
+      "system": "{file:~/.claude/agents/pr-drafter.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
     }
   },
   "providers": {
